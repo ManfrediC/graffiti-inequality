@@ -66,3 +66,15 @@ documented, or if completion would require changing the theorem's meaning.
   every rendered page.
 - Refresh the source and PDF checksums in `FORMAL_VERIFICATION.md` and create a
   focused follow-up commit containing only this amendment.
+
+## GitHub-publication amendment
+
+- Publish the committed proof and paper to
+  `https://github.com/ManfrediC/graffiti-inequality` on its default `main`
+  branch without staging unrelated local scratch files or toolchains.
+- Preserve the website-created initial commit while merging it with the local
+  proof history; do not force-push.
+- Use Apache License 2.0 as the repository's single current licence, retaining
+  the Google LLC copyright and provenance notice in `DoubleStarAudit.lean`.
+- Add a concise public README, push `main`, and verify the remote commit and
+  repository file list after publication.

@@ -1,0 +1,14 @@
+# Lean build products
+*.olean
+
+# Local Lean toolchains and dependency checkouts
+.cache-apn/
+.elan-local/
+elan-bin/
+elan.zip
+.gitconfig-codex
+
+# LaTeX and PDF-rendering intermediates
+*.aux
+*.log
+tmp/
