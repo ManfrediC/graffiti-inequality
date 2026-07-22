@@ -57,3 +57,12 @@ mathlib results over rebuilding general graph theory.
 Stop only if the checked dependency API lacks a needed representation bridge
 and at least three concrete formal approaches have been attempted and
 documented, or if completion would require changing the theorem's meaning.
+
+## Author-attribution amendment
+
+- Set the manuscript author line exactly to `Created by GPT5.6 Sol, with
+  prompting by Manfredi Carta`.
+- Rebuild the final PDF twice, require a clean LaTeX log, and visually inspect
+  every rendered page.
+- Refresh the source and PDF checksums in `FORMAL_VERIFICATION.md` and create a
+  focused follow-up commit containing only this amendment.
