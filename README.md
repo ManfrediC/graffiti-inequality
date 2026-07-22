@@ -50,10 +50,3 @@ the dependency revisions recorded in
 [`FORMAL_VERIFICATION.md`](FORMAL_VERIFICATION.md). The proof files contain no
 `sorry`, `admit`, or user-declared axioms. Lean reports only `propext`,
 `Classical.choice`, and `Quot.sound` for the final theorem.
-
-## Licence and provenance
-
-The repository is distributed under the [Apache License 2.0](LICENSE).
-`DoubleStarAudit.lean` retains the Google LLC copyright and licence notice for
-generic double-star and tree-leaf formalisation machinery adapted from the
-public AlphaProof Nexus artefact.
