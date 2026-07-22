@@ -1,0 +1,474 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leaf}{\operatorname{leaf}}
+\newcommand{\Ls}{L_{\mathrm{s}}}
+\newcommand{\aloc}{\overline{\alpha}_{\mathrm{loc}}}
+
+\title{A Triangle-Free Spanning-Subgraph Reduction\\
+for a Graffiti Leaf-Number Inequality}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a vertex $v$ of a graph $G$, let
+\[
+  a_G(v)=\alpha\bigl(G[N_G(v)]\bigr)
+\]
+be the independence number of the graph induced by the open neighborhood of
+$v$, and let $\aloc(G)$ be the average of these numbers over all vertices.
+The conjecture originated with the Graffiti program around 1996 and is
+recorded as Conjecture~2 of \emph{Written on the Wall II}.  It asserts that
+every finite simple connected graph $G$ of order at least two has a spanning
+tree with at least
+\[
+  2\bigl(\aloc(G)-1\bigr)
+\]
+leaves.
+
+We give a short, structurally different proof based on a maximum-edge
+triangle-free spanning
+subgraph.  A local star-exchange shows that this subgraph has degree at least
+$a_G(v)$ at every vertex.  Each of its edges supports a double-star with many
+leaves.  Summation over the edges and Cauchy--Schwarz then prove the
+conjecture.  The argument also gives a compact structural certificate for the
+inequality.
+
+A different Lean-verified proof was made public by the AlphaProof Nexus
+project in May--June 2026.  We therefore make no claim of priority for
+resolving the conjecture.  The purpose of this note is to record a
+structurally different reduction that is short enough to check directly.
+A companion Lean~4 development verifies the present argument end to end.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords.}
+Spanning tree; leaf number; local independence; triangle-free subgraph;
+computer-generated conjecture.
+
+\smallskip
+\noindent\textbf{2020 Mathematics Subject Classification.}
+05C05, 05C69.
+
+\section{Introduction and statement}
+
+All graphs in this note are finite and simple.  For a graph $G$, write $V(G)$
+and $E(G)$ for its vertex and edge sets.  The open neighborhood of a vertex
+$v$ is
+\[
+  N_G(v)=\{x\in V(G):xv\in E(G)\}.
+\]
+If $S\subseteq V(G)$, then $G[S]$ denotes the subgraph induced by $S$, and
+$\alpha(G[S])$ denotes its independence number.  Define the \emph{local
+independence} at $v$ by
+\[
+  a_G(v)=\alpha\bigl(G[N_G(v)]\bigr),
+\]
+and, when $n=|V(G)|$, define the average local independence by
+\[
+  \aloc(G)=\frac1n\sum_{v\in V(G)}a_G(v).
+\]
+
+For every finite graph $F$, let
+$\leaf(F)=|\{x\in V(F):d_F(x)=1\}|$; in particular,
+$\leaf(K_1)=0$.  The \emph{leaf number} of a connected graph $G$ is
+\[
+  \Ls(G)=\max\{\leaf(T):T\text{ is a spanning tree of }G\}.
+\]
+
+The conjecture originated with Graffiti around 1996.  DeLaVi\~na and Waller
+published it as an open problem in 2008 \cite[Conjecture~4]{DeLaVinaWaller},
+and it is recorded as Conjecture~2 in DeLaVi\~na's
+\emph{Written on the Wall II} collection
+\cite{DeLaVina,FormalConjectures}.  Mukwembi proved the conjecture for
+triangle-free graphs in 2014 as a consequence of a result on connected
+domination \cite[Corollary~2.2]{Mukwembi}.  A proof for arbitrary graphs was
+released by the AlphaProof Nexus project in 2026
+\cite{APNpaper,APNartifact}.  We give a different and self-contained proof of
+the full result.
+
+\begin{theorem}[Graffiti Conjecture, circa 1996]\label{thm:main}
+Let $G$ be a finite simple connected graph with at least two vertices.  Then
+\[
+  \Ls(G)\geq 2\bigl(\aloc(G)-1\bigr).
+\]
+Equivalently,
+\[
+  \aloc(G)\leq \frac{\Ls(G)+2}{2}.
+\]
+\end{theorem}
+
+Since the right-hand side of the first inequality need not be an integer, the
+assertion is interpreted as an inequality in $\mathbb R$.  It is equivalent
+to the integer statement
+\[
+  \Ls(G)\geq
+  \left\lceil 2\bigl(\aloc(G)-1\bigr)\right\rceil.
+\]
+
+\section{A triangle-free spanning certificate}
+
+The main construction is a triangle-free spanning subgraph whose degrees
+simultaneously dominate all the local independence numbers of the original
+graph.
+
+\begin{lemma}[Triangle-free exchange lemma]\label{lem:trianglefree}
+Every finite simple graph $G$ has a triangle-free spanning subgraph $H$ such
+that
+\[
+  d_H(v)\geq a_G(v)
+  \qquad\text{for every }v\in V(G).
+\]
+If $G$ is connected, $H$ may be chosen connected.
+\end{lemma}
+
+\begin{proof}
+Among all triangle-free spanning subgraphs of $G$, choose one, say $H$, with
+the maximum possible number of edges.  Such a choice exists because $G$ is
+finite.
+
+Fix $v\in V(G)$, and let $I\subseteq N_G(v)$ be a maximum independent set in
+$G[N_G(v)]$.  Thus $|I|=a_G(v)$.  Form a new spanning subgraph $H'$ by deleting
+from $H$ every edge incident with $v$ and then adding all the edges $vi$ with
+$i\in I$.  Consequently,
+\[
+  |E(H')|=|E(H)|-d_H(v)+a_G(v).
+\]
+Since $H\subseteq G$ and $I\subseteq N_G(v)$, we also have $H'\subseteq G$.
+
+We claim that $H'$ is triangle-free.  A triangle in $H'$ not containing $v$
+would already be a triangle in $H$.  A triangle containing $v$ would have the
+form $vijv$ for distinct $i,j\in I$, and would require $ij\in E(G)$.  This is
+impossible because $I$ is independent in $G[N_G(v)]$.  The maximality of
+$|E(H)|$ therefore gives
+\[
+  |E(H)|-d_H(v)+a_G(v)=|E(H')|\leq |E(H)|,
+\]
+so $d_H(v)\geq a_G(v)$.
+
+It remains only to justify the last assertion.  If $G$ is connected but $H$
+is not, then some edge of $G$ joins two components of $H$.  Adding that edge
+to $H$ cannot create a triangle, contradicting the choice of $H$.  Hence $H$
+is connected.
+\end{proof}
+
+\begin{remark}\label{rem:exchange}
+Three details in Lemma~\ref{lem:trianglefree} are worth making explicit.
+First, $H$ is chosen to have globally maximum \emph{cardinality}; mere
+inclusion-maximality would not justify comparison with $H'$.  Second, all old
+edges at $v$ are deleted before the new star is added, so exactly $|I|$ new
+edges are present at $v$ in $H'$.  Third, independence of $I$ is taken in the
+original graph $G$, not merely in $H$.
+\end{remark}
+
+\section{Leaves in triangle-free graphs}
+
+We first record an elementary extension observation.
+
+\begin{lemma}[Tree extension]\label{lem:extension}
+Let $G$ be connected, and let $T$ be a nonempty tree subgraph of $G$.  Then
+$T$ is contained in a spanning tree $T^*$ of $G$ satisfying
+\[
+  \leaf(T^*)\geq \leaf(T).
+\]
+\end{lemma}
+
+\begin{proof}
+If the current tree does not contain every vertex of $G$, connectivity gives
+an edge $xy\in E(G)$ with $x$ in the current tree and $y$ outside it.  Add $y$
+and the edge $xy$.  This preserves acyclicity.  If $x$ was not a leaf, then
+$y$ is a new leaf and no leaf is lost.  If $x$ was a leaf, then $x$ ceases to
+be one but $y$ replaces it.  Thus the number of leaves never decreases.
+Repeating the operation gives the desired spanning tree.
+\end{proof}
+
+The lemma preserves the \emph{number} of leaves, not necessarily their
+identities.  This distinction avoids a common but false strengthening of the
+extension claim.
+
+\begin{lemma}[Triangle-free leaf bound]\label{lem:leafbound}
+Let $H$ be a connected triangle-free graph with $n\geq2$ vertices and $m$
+edges.  Then
+\[
+  \Ls(H)\geq 2\left(\frac{2m}{n}-1\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $L=\Ls(H)$ and $d(v)=d_H(v)$.  Fix an edge $uv\in E(H)$ and define the
+subgraph $D_{uv}$ by
+\[
+\begin{aligned}
+V(D_{uv})={}&\{u,v\}\cup\bigl(N_H(u)\setminus\{v\}\bigr)
+                    \cup\bigl(N_H(v)\setminus\{u\}\bigr),\\
+E(D_{uv})={}&\{uv\}
+ \cup\{ux:x\in N_H(u)\setminus\{v\}\}\\
+ &\cup\{vy:y\in N_H(v)\setminus\{u\}\}.
+\end{aligned}
+\]
+Triangle-freeness gives $N_H(u)\cap N_H(v)=\varnothing$.  Therefore
+$D_{uv}$ is a tree: it is a double-star with central edge $uv$.
+
+All neighbors of $u$ other than $v$, and all neighbors of $v$ other than $u$,
+are leaves of $D_{uv}$.  These two collections are disjoint, so
+\[
+  \leaf(D_{uv})\geq d(u)+d(v)-2.
+\]
+The inequality remains valid when one or both endpoints have degree one; in
+that case an endpoint itself may supply an additional leaf.  By
+Lemma~\ref{lem:extension}, $D_{uv}$ extends to a spanning tree without a
+decrease in the number of leaves.  Hence, for every $uv\in E(H)$,
+\begin{equation}\label{eq:edge}
+  d(u)+d(v)\leq L+2.
+\end{equation}
+
+Sum \eqref{eq:edge} over the unordered edges of $H$.  A vertex $v$ occurs once
+for each of its $d(v)$ incident edges and contributes $d(v)$ each time.
+Thus
+\begin{equation}\label{eq:secondsum}
+  \sum_{v\in V(H)}d(v)^2
+  =\sum_{\{u,v\}\in E(H)}\bigl(d(u)+d(v)\bigr)
+  \leq m(L+2).
+\end{equation}
+By the handshaking lemma and Cauchy--Schwarz,
+\[
+  (2m)^2
+  =\left(\sum_{v\in V(H)}d(v)\right)^2
+  \leq n\sum_{v\in V(H)}d(v)^2
+  \leq nm(L+2).
+\]
+Since $H$ is connected and nontrivial, $m>0$.  Dividing by $nm$ and
+rearranging yields
+\[
+  L\geq \frac{4m}{n}-2
+   =2\left(\frac{2m}{n}-1\right).
+\]
+\end{proof}
+
+The double-star in this proof is a specified subgraph, not an induced
+subgraph: ambient edges between its vertices are deliberately omitted.
+
+\section{Proof of the conjecture}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose the connected triangle-free spanning subgraph $H$ supplied by
+Lemma~\ref{lem:trianglefree}, and let $m=|E(H)|$.  Since every spanning tree of
+$H$ is also a spanning tree of $G$,
+\[
+  \Ls(G)\geq \Ls(H).
+\]
+The exchange lemma, the handshaking lemma, and
+Lemma~\ref{lem:leafbound} give
+\[
+\begin{aligned}
+  \aloc(G)
+  &=\frac1n\sum_{v\in V(G)}a_G(v)\\
+  &\leq \frac1n\sum_{v\in V(G)}d_H(v)\\
+  &=\frac{2m}{n}\\
+  &\leq \frac{\Ls(H)+2}{2}\\
+  &\leq \frac{\Ls(G)+2}{2}.
+\end{aligned}
+\]
+This is equivalent to the desired inequality.
+\end{proof}
+
+The proof yields the following structural certificate.  Every connected
+graph $G$ has a connected triangle-free spanning subgraph $H$ such that
+\[
+  d_H(v)\geq a_G(v)\quad(v\in V(G))
+\]
+and
+\[
+  d_H(u)+d_H(v)\leq \Ls(H)+2\leq \Ls(G)+2
+  \quad(uv\in E(H)).
+\]
+The theorem follows by combining this local degree domination with the
+second-moment estimate \eqref{eq:secondsum}.
+
+\section{Sharpness}
+
+The factor $2$ and the additive constant in
+$\Ls(G)\geq2\aloc(G)-2$ are sharp.  More precisely, among bounds of the form
+$\Ls\geq c\aloc-2$, the examples below force $c\leq2$; among bounds of the
+form $\Ls\geq2\aloc-C$, they force $C\geq2$.
+
+\begin{proposition}\label{prop:sharp}
+For every integer $r\geq2$, equality holds for the balanced complete
+bipartite graph $K_{r,r}$.
+\end{proposition}
+
+\begin{proof}
+Every vertex of $K_{r,r}$ has $r$ pairwise nonadjacent neighbors, so
+$\aloc(K_{r,r})=r$.  Choose one vertex from each bipartition class as the
+centers of a double-star.  Join the centers and join every remaining vertex
+to the center in the opposite class.  This is a spanning tree with $2r-2$
+leaves.
+
+A tree on $2r$ vertices with $2r-1$ leaves would be a star, whose center would
+have to be adjacent in $K_{r,r}$ to every other vertex.  No such vertex exists
+when $r\geq2$.  Hence
+\[
+  \Ls(K_{r,r})=2r-2
+  =2\bigl(\aloc(K_{r,r})-1\bigr).
+\]
+\end{proof}
+
+Cycles form another equality family.  For $n\geq4$, the two neighbors of
+each vertex of $C_n$ are nonadjacent, so $\aloc(C_n)=2$.  Every spanning tree
+of $C_n$ is a path and has two leaves.  Therefore
+\[
+  \Ls(C_n)=2=2\bigl(\aloc(C_n)-1\bigr).
+\]
+We do not attempt to classify all equality cases.
+
+\section{Relation to prior proofs and formal verification}
+
+Mukwembi's 2014 argument establishes Theorem~\ref{thm:main} for
+triangle-free graphs through a sharp result relating size and connected
+domination \cite[Corollaries~2.2 and 2.3]{Mukwembi}.  The conclusion of
+Lemma~\ref{lem:leafbound} is precisely his triangle-free size--leaf bound,
+and his proof already uses the edge double-star inequality
+$d(u)+d(v)\leq\Ls(H)+2$.  Morgan and Mukwembi later stated the summed estimate
+as a bound on the first Zagreb index,
+\[
+  \sum_v d(v)^2\leq m(\Ls(H)+2)+3t,
+\]
+where $t$ is the number of triangles
+\cite[Theorem~4.1]{MorganMukwembi}.  For $t=0$, this is exactly
+\eqref{eq:secondsum}; their Theorem~5.1 also gives further partial results for
+graphs with few triangles and $4$-cycles.  We retain the short double-star and
+Cauchy--Schwarz derivation to keep this note self-contained.
+
+Thus the new ingredient offered here is the composition with
+Lemma~\ref{lem:trianglefree}, which supplies a bridge from a general graph to
+a triangle-free spanning graph while retaining enough degree at every
+vertex.  Targeted searches did not locate this exact star-exchange lemma, but
+we do not claim that the elementary observation is new.
+
+The full conjecture was proved and mechanically verified in Lean by
+AlphaProof Nexus; the preprint and proof artifact were made public in
+May--June 2026 \cite{APNpaper,APNartifact}.  Accordingly, this note
+makes no claim to priority for resolving the conjecture.  The public
+AlphaProof Nexus proof selects maximum independent sets in the individual
+neighborhoods, counts vertex--set incidences, and closes the estimates by a
+heavy/light counting argument.  The proof here instead organizes the information into one maximum-edge
+triangle-free spanning subgraph and closes the estimate by a degree
+second-moment calculation.
+
+The companion development adapts, under the Apache~2.0 licence and with
+attribution, generic double-star and tree-leaf formalisation machinery from
+the public AlphaProof Nexus artifact.  It does not import or invoke the
+AlphaProof Nexus proof of the conjecture; the maximum-edge triangle-free
+reduction and the degree second-moment route are formalised separately here.
+
+Five companion files provide an end-to-end machine-checked proof:
+\begin{itemize}
+\item \path{MaximalTriangleFreeStarAudit.lean} formalises the star
+  replacement, its exact edge count, preservation of triangle-freeness, and
+  the resulting extremal degree inequality;
+\item \path{DoubleStarAudit.lean} formalises the tree leaf inequality, the
+  acyclic double-star, its maximal extension to a spanning tree, and the
+  endpoint-degree bound;
+\item \path{DegreeSquareAudit.lean} formalises the double-counting argument
+  from the edgewise bound to the degree-square estimate;
+\item \path{GraffitiLeaf.lean} formalises the Cauchy--Schwarz closing
+  calculation; and
+\item \path{Conjecture2AlternateAudit.lean} connects the formal
+  local-independence invariant to all the preceding pieces and proves the
+  stated theorem.
+\end{itemize}
+They were checked with Lean~4.27.0 against the following revisions:
+\begin{center}
+\begin{tabular}{@{}rl@{}}
+Formal Conjectures: &
+\texttt{81e700d16ada8c5e63339d7a16accb672d3067ae},\\
+mathlib: &
+\texttt{a3a10db0e9d66acbebf76c5e6a135066525ac900}.
+\end{tabular}
+\end{center}
+The files contain no \texttt{sorry}, \texttt{admit}, or user-declared axioms.
+Lean's \texttt{\#print axioms} command reports only \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound} for the final theorem.
+These are standard logical foundations used by mathlib.  AlphaProof Nexus
+supplies a separate end-to-end Lean proof \cite{APNartifact}.
+
+\section*{AI-use disclosure}
+
+The alternate proof in this note was developed during an AI-assisted
+mathematical exploration using OpenAI Codex.  Separate agents were used for
+proof criticism, literature checking, and Lean formalization of the key
+steps.  The human authors retain responsibility for the mathematical claims,
+citations, and compliance with the disclosure policy of the relevant
+journal.
+
+\begin{thebibliography}{9}
+\raggedright
+\small
+\setlength{\itemsep}{0.4em}
+
+\bibitem{DeLaVina}
+E.~DeLaVi\~na,
+\emph{Written on the Wall II: Conjectures of Graffiti.pc},
+online problem collection,
+\url{http://cms.dt.uh.edu/faculty/delavinae/research/wowII/};
+archived listing at
+\url{https://web.archive.org/web/20161011143644/http://cms.dt.uh.edu/faculty/delavinae/research/wowII/all.html}
+(accessed 21 July 2026).
+
+\bibitem{DeLaVinaWaller}
+E.~DeLaVi\~na and B.~Waller,
+Spanning trees with many leaves and average distance,
+\emph{Electronic Journal of Combinatorics} \textbf{15} (2008), no.~1,
+Research Paper R33,
+\url{https://doi.org/10.37236/757}.
+
+\bibitem{Mukwembi}
+S.~Mukwembi,
+Size, order, and connected domination,
+\emph{Canadian Mathematical Bulletin} \textbf{57} (2014), 141--144,
+\url{https://doi.org/10.4153/CMB-2013-020-5}.
+
+\bibitem{MorganMukwembi}
+M.~J.~Morgan and S.~Mukwembi,
+Bounds on the first Zagreb index, with applications,
+in I.~Gutman (ed.), \emph{Topics in Chemical Graph Theory},
+Mathematical Chemistry Monographs, no.~16a,
+University of Kragujevac and Faculty of Science Kragujevac, 2014,
+pp.~215--228, ISBN 978-86-6009-027-2.
+
+\bibitem{FormalConjectures}
+M.~Firsching, P.~Lezeau, S.~Mercuri, et al.,
+\emph{Formal Conjectures: An Open and Evolving Benchmark for Verified
+Discovery in Mathematics},
+arXiv:2605.13171, 2026,
+\url{https://arxiv.org/abs/2605.13171}.
+
+\bibitem{APNpaper}
+G.~Tsoukalas, A.~Kovsharov, S.~Shirobokov, et al.,
+\emph{Advancing Mathematics Research with AI-Driven Formal Proof Search},
+arXiv:2605.22763, 2026,
+\url{https://arxiv.org/abs/2605.22763}.
+
+\bibitem{APNartifact}
+Google DeepMind,
+\emph{AlphaProof Nexus Results: GraphConjecture2.lean}, 2026,
+\url{https://github.com/google-deepmind/alphaproof-nexus-results/blob/main/APNOutputs/AICollaborator/Graphs/GraphConjecture2.lean}.
+
+\end{thebibliography}
+
+\end{document}
